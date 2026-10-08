@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scroll Label Studio</title>
+  <link rel="stylesheet" href="composite-viewer.css">
+  <link rel="stylesheet" href="labeling-viewer-6000.css">
+</head>
+<body>
+  <header class="app-header large-editor-header">
+    <div class="heading-row">
+      <div>
+        <p id="project-title" class="eyebrow">Scroll Label Studio</p>
+        <h1>Native-pixel labeling workspace</h1>
+        <p class="subhead">Exact native pixels for crackle review, predictions, and trusted-label editing.</p>
+      </div>
+
+    </div>
+
+    <div class="control-deck" aria-label="Workspace controls">
+      <button id="export-native" type="button" title="Full native image with current styling and visible ruler; labeling strokes are excluded">Export PNG · native</button>
+      <output id="native-export-status" aria-live="polite"></output>
+      <details class="control-menu">
+        <summary><span>Region</span><output id="region-menu-summary">Loading…</output></summary>
+        <div class="menu-panel region-panel">
+          <div class="control-row">
+            <label>Segment <select id="segment" aria-label="Segment"></select></label>
+            <span id="segment-count" class="pill">—</span>
+          </div>
+          <div class="control-row">
+            <button id="previous-region" type="button">← Previous</button>
+            <label>Crop <select id="crop" aria-label="Editable crop"></select></label>
+            <button id="next-region" type="button">Next →</button>
+            <span id="crop-count" class="pill">—</span>
+          </div>
+          <p id="crop-source" class="menu-note">source <code>—</code></p>
+        </div>
+      </details>
+
+      <details class="control-menu surface-menu">
+        <summary><span>Surface</span><output id="surface-menu-summary">MAX · 13–16 · Original</output></summary>
+        <div class="menu-panel surface-panel">
+          <section class="menu-section">
+            <h2>Depth composite</h2>
+            <div class="control-row">
+              <label>Composite
+                <select id="composite-method" aria-label="Composite method">
+                  <option value="max">Maximum</option>
+                  <option value="min">Minimum</option>
+                  <option value="median">Median</option>
+                </select>
+              </label>
+              <output id="slice-summary" class="pill">13–16 · 4 slices</output>
+            </div>
+            <label class="range-row">From layer <output id="slice-start-value">13</output>
+              <input id="slice-start" type="range" min="0" max="15" value="6" step="1">
+            </label>
+            <label class="range-row">Through layer <output id="slice-end-value">16</output>
+              <input id="slice-end" type="range" min="0" max="15" value="9" step="1">
+            </label>
+            <div class="control-row flicker-row">
+              <button id="toggle-slice-flicker" type="button">Flicker slices <kbd>V</kbd></button>
+              <label>Rate <output id="flicker-speed-value">2.0 Hz</output>
+                <input id="flicker-speed" type="range" min="1" max="6" value="2" step="0.5">
+              </label>
+              <span id="flicker-gap" class="muted-status">4 layers · 25.92 µm span</span>
+            </div>
+          </section>
+
+          <section class="menu-section enhancement-section">
+            <h2>Crackle visibility <span class="heuristic-badge">DISPLAY ONLY</span></h2>
+            <label>Preset
+              <select id="crackle-preset">
+                <option value="original">Original CT</option>
+                <option value="crackle-scan">Crackle scan · dark channels</option>
+                <option value="deep-contrast">Deep contrast</option>
+                <option value="inverted-crackle">Inverted crackle</option>
+                <option value="edge-study">Fine-edge study</option>
+                <option value="custom" disabled>Custom</option>
+              </select>
+            </label>
+            <label class="range-row">Brightness <output id="raw-brightness-value">100%</output>
+              <input id="raw-brightness" type="range" min="45" max="180" value="100" step="1">
+            </label>
+            <label class="range-row">Contrast <output id="raw-contrast-value">100%</output>
+              <input id="raw-contrast" type="range" min="50" max="300" value="100" step="2">
+            </label>
+            <label class="range-row">Fine-edge lift <output id="edge-amount-value">0%</output>
+              <input id="edge-amount" type="range" min="0" max="100" value="0" step="2">
+            </label>
+            <label class="range-row">Edge scale <output id="edge-radius-value">1.2 px</output>
+              <input id="edge-radius" type="range" min="0.5" max="4" value="1.2" step="0.1">
+            </label>
+            <div class="control-row">
+              <label class="visibility-toggle"><input id="raw-invert" type="checkbox"> Invert light/dark</label>
+              <button id="preview-original" type="button">Hold for original <kbd>\</kbd></button>
+            </div>
+          </section>
+
+          <aside class="crackle-guide">
+            <strong>What to scan for</strong>
+            <span>0.1–0.5 mm cellular patches; narrow high-contrast channels; short linear groupings that ignore the horizontal/vertical papyrus fiber grid.</span>
+            <span>Contrast and slice motion are documented cues. Preset values and edge lift are reversible viewing heuristics, not label evidence by themselves.</span>
+            <a href="https://caseyhandmer.wordpress.com/2023/08/05/reading-ancient-scrolls/" target="_blank" rel="noreferrer">Handmer’s original examples ↗</a>
+          </aside>
+        </div>
+      </details>
+
+      <details class="control-menu predictions-menu">
+        <summary><span>Predictions</span><output id="predictions-menu-summary">Loading…</output></summary>
+        <div class="menu-panel predictions-panel" aria-label="Prediction overlays">
+          <div class="prediction-view-controls">
+            <label>View
+              <select id="prediction-view-mode" aria-label="Prediction view mode">
+                <option value="overlay">Turbo overlay</option>
+                <option value="probability">B/W probability</option>
+                <option value="raw">Raw CT</option>
+              </select>
+            </label>
+            <label>Range <select id="prediction-range" aria-label="Prediction range"><option value="model">Model contrast</option><option value="unit">Probability 0–1</option></select></label>
+            <label class="range-row">CT contrast <output id="ct-window-value">200</output><input id="ct-window" aria-label="CT contrast" type="range" min="80" max="255" value="200" step="1"></label>
+            <span id="prediction-view-note">Atlas styling; original inference is unchanged.</span>
+          </div>
+          <div id="prediction-family-list" class="prediction-family-list"></div>
+          <div class="legend-row">
+            <span id="prediction-legend" class="legend prediction-legend"><i></i> <span id="prediction-legend-label">Turbo probability</span></span>
+            <span>Check any combination.</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="control-menu labels-menu">
+        <summary><span>Labels</span><output id="labels-menu-summary">Ink · draw · autosave</output></summary>
+        <div class="menu-panel labels-panel" role="toolbar" aria-label="Labeling tools">
+          <div class="archive-controls">
+            <label class="visibility-toggle"><input id="show-archive" type="checkbox" checked> <span id="archive-label-name">Reference labels</span> <span class="archive-color">violet</span></label>
+            <label class="range-row">Opacity <output id="archive-opacity-value">85%</output>
+              <input id="archive-opacity" type="range" min="0" max="100" value="85" aria-label="Reference labels opacity">
+            </label>
+            <span id="archive-status" class="muted-status">Loading Reference labels…</span>
+          </div>
+          <div class="control-row">
+            <button id="draw-tool" class="tool-button active" type="button" aria-pressed="true">Draw</button>
+            <button id="erase-tool" class="tool-button" type="button" aria-pressed="false">Erase layer <kbd>E</kbd></button>
+            <button id="pan-tool" class="tool-button" type="button" aria-pressed="false">Pan <kbd>P</kbd></button>
+          </div>
+          <label class="range-row"><span id="brush-size-label">Ink brush</span> <output id="brush-size-value">72 px</output>
+            <input id="brush-size" type="range" min="4" max="240" value="72" step="2">
+          </label>
+          <div class="label-layer-stack" aria-label="Label layers; top layer first">
+            <div id="verified_background-layer-row" class="label-layer-row">
+              <button id="verified_background-layer" class="layer-select" type="button" aria-pressed="false">
+                <i class="layer-swatch verified-background-swatch"></i>
+                <span><strong>Verified background</strong><small id="verified_background-layer-detail">verified non-ink · green · 72 px brush</small></span>
+                <kbd>G</kbd>
+              </button>
+              <label class="layer-visibility"><input id="show-verified_background" type="checkbox" checked> Show</label>
+              <label class="layer-opacity">Opacity <output id="verified_background-opacity-value">65%</output>
+                <input id="verified_background-opacity" type="range" min="0" max="100" value="65" aria-label="Verified background opacity">
+              </label>
+            </div>
+            <div id="ink-layer-row" class="label-layer-row active">
+              <button id="ink-layer" class="layer-select" type="button" aria-pressed="true">
+                <i class="layer-swatch ink-swatch"></i>
+                <span><strong>Ink</strong><small id="ink-layer-detail">red · 72 px brush</small></span>
+                <kbd>I</kbd>
+              </button>
+              <label class="layer-visibility"><input id="show-ink" type="checkbox" checked> Show</label>
+              <label class="layer-opacity">Opacity <output id="ink-opacity-value">82%</output>
+                <input id="ink-opacity" type="range" min="0" max="100" value="82" aria-label="Ink opacity">
+              </label>
+            </div>
+            <div id="supervision-layer-row" class="label-layer-row">
+              <button id="supervision-layer" class="layer-select" type="button" aria-pressed="false">
+                <i class="layer-swatch supervision-swatch"></i>
+                <span><strong>Supervision</strong><small id="supervision-layer-detail">below ink · blue · 72 px brush</small></span>
+                <kbd>S</kbd>
+              </button>
+              <label class="layer-visibility"><input id="show-supervision" type="checkbox" checked> Show</label>
+              <label class="layer-opacity">Opacity <output id="supervision-opacity-value">48%</output>
+                <input id="supervision-opacity" type="range" min="0" max="100" value="48" aria-label="Supervision opacity">
+              </label>
+            </div>
+          </div>
+          <div class="control-row">
+            <button id="undo" type="button" disabled>Undo <kbd>⌘Z</kbd></button>
+            <button id="redo" type="button" disabled>Redo <kbd>⇧⌘Z</kbd></button>
+            <button id="save-labels" class="primary-action" type="button" disabled>Save <kbd>⌘S</kbd></button>
+            <button id="export-background" type="button" disabled>Export verified background</button>
+            <button id="export-masks" type="button" disabled>Export ink + supervision</button>
+          </div>
+          <div class="control-row">
+            <span id="save-status" class="save-status">Loading labels…</span>
+            <span id="export-status" class="muted-status"></span>
+          </div>
+          <p class="menu-note"><kbd>I</kbd> selects Ink; <kbd>S</kbd> selects Supervision; <kbd>G</kbd> selects Verified background (confident non-ink). Saved as independent layers; unmarked areas stay unknown. Each layer remembers its own brush size. Draw or erase affects only the selected layer; <kbd>L</kbd> toggles current labels; <kbd>0</kbd> selects the tenth configured model; the checkbox toggles the read-only Reference labels.</p>
+        </div>
+      </details>
+
+      <details class="control-menu ruler-menu">
+        <summary><span>Ruler</span><output id="ruler-menu-summary">10 mm · 0°</output></summary>
+        <div class="menu-panel ruler-panel">
+          <label class="visibility-toggle"><input id="show-ruler" type="checkbox"> Show calibrated ruler</label>
+          <label class="range-row">Length <output id="ruler-length-value">10 mm</output>
+            <input id="ruler-length" type="range" min="1" max="10" value="10" step="1">
+          </label>
+          <label class="range-row">Rotation <output id="ruler-angle-value">0°</output>
+            <input id="ruler-angle" type="range" min="-180" max="180" value="0" step="1">
+          </label>
+          <button id="ruler-orientation" type="button">↻ Rotate 90°</button>
+          <span id="ruler-calibration" class="pill">8.64 µm/px</span>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main>
+    <section id="training-bar" class="training-bar" aria-label="Complete-square labeling" hidden>
+      <div class="control-row">
+        <strong>Training squares</strong>
+        <label>Size <select id="square-size" aria-label="Review square size"><option value="64">64 px</option><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option></select></label>
+        <button id="square-tool" type="button" aria-pressed="false">Select square <kbd>Q</kbd></button>
+        <button id="square-focus" type="button" disabled>Zoom to square</button>
+        <button id="square-complete" type="button" disabled>Complete: rest is background</button>
+        <button id="square-clear" type="button" disabled>Clear square supervision</button>
+        <button id="unknown-tool" type="button" aria-pressed="false">Unknown brush <kbd>U</kbd></button>
+        <button id="check-training" type="button">Check training tiles</button>
+      </div>
+      <p>Choose a square, trace every ink stroke, then complete it. Completion trusts all remaining pixels as background. Unknown brush removes all labels locally. Only fully known, supported, conflict-free 64 × 64 tiles qualify.</p>
+      <output id="training-status" role="status">Select a square to start. Checks use a 48-pixel training stride.</output>
+    </section>
+    <section class="status-strip" aria-label="Workspace status">
+      <span id="resolution-status" class="pill">NATIVE SOURCE PIXELS · NO RESAMPLING</span>
+      <span><b id="segment-name">—</b> · <span id="status-crop-name">—</span></span>
+      <span id="crop-area" class="pill">— cm² papyrus</span>
+      <span id="label-status">Labels: loading…</span>
+    </section>
+
+    <div id="draft-recovery" class="status-strip" hidden>
+      <span>Local draft needs review before saving.</span>
+      <button id="download-draft" type="button">Download local draft</button>
+      <button id="discard-draft" type="button">Discard local draft and reload saved labels</button>
+    </div>
+
+    <section class="viewer-card">
+      <div id="viewport" class="image-viewport labeling-viewport" tabindex="0" aria-label="Zoomable native papyrus labeling crop">
+        <canvas id="canvas"></canvas>
+        <div id="brush-cursor" class="brush-cursor" hidden></div>
+        <div class="corner-tag left" id="composite-tag">MAX · 13–16</div>
+        <div class="corner-tag right" id="overlay-tag">1 PREDICTION + LABELS</div>
+        <div class="viewer-toolbar" role="group" aria-label="Zoom controls">
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="zoom-fit" type="button">Fit <kbd>F</kbd></button>
+          <button id="zoom-one" type="button">1:1</button>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <output id="zoom-level">Fit</output>
+        </div>
+        <div class="viewer-hint">1 Expanded9 · 2 Youssef · 3 Studio · L current labels · I ink · S supervision · G background · E erase · Space pans · wheel zooms · V flickers · hold \ original · R rotates ruler 90°</div>
+        <div id="loading" class="loading" role="status">Loading native crop…</div>
+        <div id="asset-status" class="asset-status" role="status">—</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="labeling-viewer-6000.js"></script>
+</body>
+</html>

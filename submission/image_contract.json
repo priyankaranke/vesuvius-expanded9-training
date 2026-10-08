@@ -1,0 +1,15 @@
+{
+  "width": 2540,
+  "height": 5560,
+  "pixel_pitch_um": 9.362,
+  "scale_bar_box": [
+    99,
+    5363,
+    1171,
+    5433
+  ],
+  "scale_bar_length_px": 1068,
+  "original_rgb_sha256": "b7541df3b981f41e77f24d6e788eb152f69c9149708d2114d43ad90e4d1e6951",
+  "with_bar_rgb_sha256": "83bd3b909a9bffa3087c418dd1460c4710bd02f603c9e70310f6567bdf31f9b2",
+  "changed_pixels": 5700
+}

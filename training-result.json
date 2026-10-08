@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "run_id": "expanded9-resunet128-v2-scratch-20260917",
+  "initialization": "scratch",
+  "global_step": 74160,
+  "completed_epochs": 10,
+  "last_checkpoint": "/home/ubuntu/expanded9-resunet-20260917/checkpoints/last.pt",
+  "checkpoint_sha256": "2cc81a3af47060aef27106371d042c84651bd72e6c233bc9149a5da25a55331f",
+  "final_validation": {
+    "loss": 0.25629331302763464,
+    "ap": 0.054061078557941226,
+    "auc": 0.8050879652772944,
+    "patches": 1334,
+    "metric_core": 32
+  },
+  "wandb_url": "https://wandb.ai/aranke-priyank99-personal/donor-s1-continued-training/runs/expanded9-resunet128-v2-scratch-20260917",
+  "wall_seconds": 74235.2447160068
+}

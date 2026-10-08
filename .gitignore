@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+dataset/
+outputs/
+run/
+.cache/
+*.safetensors
+*.pt

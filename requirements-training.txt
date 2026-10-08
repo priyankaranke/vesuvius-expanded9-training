@@ -1,0 +1,10 @@
+# Install the CUDA-compatible torch build separately; original training used 2.13.0+cu130.
+numpy==2.4.6
+scipy==1.17.1
+numcodecs==0.16.5
+Pillow==12.3.0
+requests==2.34.2
+tifffile==2026.3.3
+huggingface_hub==0.36.2
+wandb==0.29.0
+scikit-learn==1.9.0
