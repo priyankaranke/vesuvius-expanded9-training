@@ -2,7 +2,6 @@
 from pathlib import Path
 import argparse, hashlib, json, socket, subprocess, sys, time
 from PIL import Image
-from huggingface_hub import snapshot_download
 from submission.prepare_viewer import prepare, SID
 
 ROOT=Path(__file__).resolve().parent
@@ -32,6 +31,8 @@ def add_bar(source, output, data):
     verify_image(output,with_bar=True)
 
 def main():
+    if sys.version_info < (3,11):
+        raise SystemExit('Use Python 3.11 or newer for the original viewer server')
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data',type=Path,help='Existing submission data directory; otherwise download only that subset from HF')
     p.add_argument('--output',type=Path,default=ROOT/'outputs')
@@ -43,6 +44,7 @@ def main():
     if a.data:
         data=a.data.resolve()
     else:
+        from huggingface_hub import snapshot_download
         data=Path(snapshot_download(DATA_REPO,repo_type='dataset',allow_patterns=[DATA_PATH+'/**']))/DATA_PATH
     a.output.mkdir(parents=True,exist_ok=True)
     basename=SID+'-legacyuv20-v1'

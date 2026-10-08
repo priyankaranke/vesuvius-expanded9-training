@@ -42,6 +42,8 @@ python reproduce_image.py --exported /path/to/the/exported.png
 
 The second command verifies the manually exported PNG and creates the identical bar version. To use an installed Chrome instead of bundled Chromium: `python reproduce_image.py --browser-channel chrome`. If an engine/browser produces different pixels, the checksum error is the deciding result; do not describe that output as exact.
 
+Verification: a fresh Chrome export from this packaged viewer on 8 October 2026 matched every decoded RGB pixel of the submitted original; `--exported` also reproduced the scale-bar image exactly. No training or GPU inference rerun was performed for this packaging check.
+
 ## Rerun the inference
 
 The saved inference is already on HF. To recompute it, use the included **pinned optimized engine**, copied from `first-letters-inference-optimized` revision `7de6b714cb19f7999f1630270fc3a0b315d015cb`. Its supported environment is Linux aarch64, NVIDIA GH200, Python 3.14.7, PyTorch 2.11.0+cu128, CUDA12.8, cuDNN9.19.0.56, Triton3.6.0 and cuDNN Frontend1.30.0. Use a free GPU; its existing lease mechanism is retained. Read [the engine install instructions](submission/first-letters-inference/README.md).

@@ -11,8 +11,8 @@ SID = 'PHerc0211-3305-r002-c01-manual-20261008-203736'
 
 def prepare(data, project):
     data, project = Path(data).resolve(), Path(project).resolve()
-    if (project/'project.json').exists():
-        return project
+    # Refresh from the selected data every time so --data cannot silently reuse
+    # imagery or absolute paths from an earlier saved-inference replay.
     project.mkdir(parents=True, exist_ok=True)
     layers = list(range(23,6,-1))
     mask = np.load(data/'predictions/expanded9-coverage.npy',allow_pickle=False)>0
