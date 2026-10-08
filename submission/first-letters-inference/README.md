@@ -37,6 +37,13 @@ Priyank's private HF models. No credential belongs in this repository. If checkp
 already exist on the host, skip prepare and supply `--checkpoint`; every supplied
 file is checked against its SHA256. No CT or weights are stored in Git.
 
+For a local fine-tune of the same architecture, supply both `--checkpoint` and
+`--checkpoint-sha256` with the hash recorded when exporting the final training
+checkpoint. The Engine API accepts the same hash as `checkpoint_sha256=`.
+Omitting the hash preserves the original immutable base-model pin. A missing or
+mismatched hash, incompatible state dictionary, or unsupported runtime is an error;
+the model architecture, precision, tiling, and compiled kernels stay unchanged.
+
 On the original host, the already installed
 `/home/ubuntu/PHerc0846A-spiral/env/fit/bin/python` plus Python dependencies in
 `/home/ubuntu/PHerc0175A-fullheight-20260927/runtime/ensemble-ink` provide the validated

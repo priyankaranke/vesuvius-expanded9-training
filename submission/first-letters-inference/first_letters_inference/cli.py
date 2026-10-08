@@ -17,6 +17,7 @@ def main():
  run.add_argument("--normal-sign",type=int,choices=[-1,1],required=True)
  run.add_argument("--mask",type=Path,help="Explicit surface support PNG or NPY; required for Studio/Expanded9")
  run.add_argument("--checkpoint",type=Path,help="Existing checksum-matching safetensors; otherwise fetch the pinned HF revision")
+ run.add_argument("--checkpoint-sha256",help="Explicit SHA256 of a local fine-tune; architecture and runtime checks remain mandatory")
  run.add_argument("--output",type=Path,required=True,help="New float32 probability NPY")
  run.add_argument("--coverage-output",type=Path,help="Optional new boolean coverage NPY")
  args = p.parse_args()
@@ -26,6 +27,7 @@ def main():
    print(kind,checkpoint(kind),flush=True)
   return
  if args.model != "youssef" and args.mask is None: p.error("--mask is required for Studio and Expanded9")
+ if args.checkpoint_sha256 is not None and args.checkpoint is None: p.error("--checkpoint-sha256 requires --checkpoint")
  if args.model == "youssef" and args.mask is not None: p.error("Youssef derives its pinned coverage from the input; omit --mask")
  for dest in [args.output,args.coverage_output]:
   if dest is not None and (dest.suffix != ".npy" or dest.exists()):
@@ -47,7 +49,7 @@ def main():
     from PIL import Image
     with Image.open(args.mask) as im: support = np.asarray(im)>0
    if support.ndim != 2: raise ValueError("Support mask must be a single 2D channel.")
-  engine = Engine(args.model,args.checkpoint)
+  engine = Engine(args.model,args.checkpoint,checkpoint_sha256=args.checkpoint_sha256)
   def progress(done,total): print(f"{args.model}: {done}/{total} independent tiles",file=sys.stderr,flush=True)
   result,coverage,stats = engine.predict(volume,support,progress)
   for dest,array in [(args.output,result),(args.coverage_output,coverage)]:

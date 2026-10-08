@@ -72,11 +72,11 @@ def build_runtime(model, kind):
  return runtime, batch_size, implementation
 
 class Engine:
- def __init__(self, kind, checkpoint_path=None):
+ def __init__(self, kind, checkpoint_path=None, *, checkpoint_sha256=None):
   check_runtime()
   from safetensors.torch import load_file
   self.kind = kind
-  path = checkpoint(kind, checkpoint_path)
+  path = checkpoint(kind, checkpoint_path, expected_sha256=checkpoint_sha256)
   if kind == "youssef":
    from .models.youssef import InkDetector
    model = InkDetector(in_depth=24,tile_size=64,input_upsample_hw=256,input_upsample_depth=96,

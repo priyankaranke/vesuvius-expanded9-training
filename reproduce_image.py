@@ -3,10 +3,9 @@ from pathlib import Path
 import argparse, hashlib, json, socket, subprocess, sys, time
 from PIL import Image
 from submission.prepare_viewer import prepare, SID
+from download_data import download, DATA_PATH
 
 ROOT=Path(__file__).resolve().parent
-DATA_REPO='paranke/vesuvius-expanded9-training-data'
-DATA_PATH='submission/PHerc0211-3305-r002-c01'
 CONTRACT=json.loads((ROOT/'submission/image_contract.json').read_text())
 
 def verify_image(path, with_bar=False):
@@ -44,8 +43,7 @@ def main():
     if a.data:
         data=a.data.resolve()
     else:
-        from huggingface_hub import snapshot_download
-        data=Path(snapshot_download(DATA_REPO,repo_type='dataset',allow_patterns=[DATA_PATH+'/**']))/DATA_PATH
+        data=download('submission')/DATA_PATH
     a.output.mkdir(parents=True,exist_ok=True)
     basename=SID+'-legacyuv20-v1'
     original=a.output/(basename+'.png')

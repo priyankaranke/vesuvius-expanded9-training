@@ -1,4 +1,5 @@
 .venv/
+.venv-*/
 __pycache__/
 *.pyc
 dataset/
@@ -7,3 +8,7 @@ run/
 .cache/
 *.safetensors
 *.pt
+*.so
+rerun-*/
+retrained-*/
+rendered-submission/

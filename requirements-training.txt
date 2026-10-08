@@ -6,5 +6,6 @@ Pillow==12.3.0
 requests==2.34.2
 tifffile==2026.3.3
 huggingface_hub==0.36.2
-wandb==0.29.0
 scikit-learn==1.9.0
+safetensors==0.8.0
+# train_portable.py logs locally; the historical W&B service/SDK is not required.
